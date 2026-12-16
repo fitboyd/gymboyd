@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+v<!DOCTYPE html>
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
@@ -243,7 +243,7 @@ body { overflow-x:hidden; }
 </div>
 </section>
 <section id="coach" class="section"><button class="back-home" type="button" onclick="showTab('home')" aria-label="Terug naar overzicht" title="Terug naar overzicht"><span aria-hidden="true">←</span> Terug naar overzicht</button>
-<div class="panel"><div class="eyebrow">Jouw digitale coach</div><h2>Praat met Boyd 💜</h2><p class="sub">Stel een vraag of vertel hoe je training gaat.</p><div class="coach-boyd-stage"><model-viewer class="coach-boyd-3d" src="./models/gymboyd.glb" alt="Boyd, jouw 3D digitale fitnesscoach" camera-controls disable-zoom interaction-prompt="none" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="0deg 75deg 2.8m" field-of-view="30deg"></model-viewer></div><div class="chatbox" id="chat"><div class="bubble">Hey! Ik ben Boyd. Waar kan ik je vandaag mee helpen? Je mag alles vragen over beginnen met fitness. 💪</div></div><div class="chatrow"><input id="chatInput" placeholder="Typ je bericht..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="btn" onclick="sendMessage()">Verstuur</button></div><p class="notice" id="chatStatus">Boyd wordt aangedreven door Gemini AI. Stel gerust je vraag! 💜</p></div>
+<div class="panel"><div class="eyebrow">Jouw digitale coach</div><h2>Praat met Boyd 💜</h2><p class="sub">Stel een vraag of vertel hoe je training gaat.</p><div class="coach-boyd-stage"><model-viewer class="coach-boyd-3d" src="./models/gymboyd.glb" alt="Boyd, jouw 3D digitale fitnesscoach" camera-controls disable-zoom interaction-prompt="none" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="0deg 75deg 2.8m" field-of-view="30deg"></model-viewer></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="btn secondary" id="boydVoiceToggle" aria-pressed="true" onclick="toggleBoydVoice()">🔊 Stem aan</button><button type="button" class="btn secondary" onclick="speakBoyd(lastBoydReply,true)">▶ Luister opnieuw</button></div><p class="notice" id="boydVoiceStatus" aria-live="polite"></p><div class="chatbox" id="chat"><div class="bubble">Hey! Ik ben Boyd. Waar kan ik je vandaag mee helpen? Je mag alles vragen over beginnen met fitness. 💪</div></div><div class="chatrow"><input id="chatInput" placeholder="Typ je bericht..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="btn" onclick="sendMessage()">Verstuur</button></div><p class="notice" id="chatStatus">Boyd wordt aangedreven door Gemini AI. Stel gerust je vraag! 💜</p></div>
 </section>
 <section id="progress" class="section"><button class="back-home" type="button" onclick="showTab('home')" aria-label="Terug naar overzicht" title="Terug naar overzicht"><span aria-hidden="true">←</span> Terug naar overzicht</button>
 <div class="panel"><div class="eyebrow">Jouw ontwikkeling</div><h2>Elke stap telt</h2><p class="sub">Je voortgang op basis van wat je in dit prototype afvinkt.</p><div class="stats"><div class="stat"><small>Voltooide trainingen</small><strong id="pDone">0</strong></div>
@@ -431,7 +431,7 @@ function enterGymBoyd(){
 
 const exercises=[["🏋️","Leg press","2 sets · 10 herhalingen","Benen"],["💪","Chest press","2 sets · 10 herhalingen","Borst en armen"],["🧍","Lat pulldown","2 sets · 10 herhalingen","Rug"],["🦵","Seated leg curl","2 sets · 10 herhalingen","Achterkant bovenbenen"],["🚶","Rustig uitlopen","5 minuten","Cooling-down"]];
 let checked=new Set(),done=0,exerciseTotal=Number(localStorage.getItem('gymboydExerciseTotal')||0);
-function showTab(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+function showTab(id){if(id!=='coach'&&window.speechSynthesis)window.speechSynthesis.cancel();document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function renderExercises(){const list=document.getElementById('exerciseList');if(list)list.innerHTML=exercises.map((e,i)=>`<div class="workout"><div class="exercise-icon">${e[0]}</div><div class="exercise"><b>${e[1]}</b><small>${e[2]} · ${e[3]}</small></div><input class="check" type="checkbox" aria-label="${e[1]} afgerond" ${checked.has(i)?'checked':''} onchange="toggleExercise(${i},this.checked)"></div>`).join('');updateStats()}
 function toggleExercise(i,on){on?checked.add(i):checked.delete(i);updateStats()}
@@ -453,6 +453,37 @@ function saveProfile(){
  if(welcome)welcome.textContent=callName||actualName||'Sportmaatje';
  document.getElementById('profileMsg').textContent='Je profiel is opgeslagen! Boyd kan deze gegevens gebruiken om je persoonlijker aan te spreken. 💜';
 }
+let boydVoiceEnabled=true;
+let lastBoydReply='Hey! Ik ben Boyd. Waar kan ik je vandaag mee helpen?';
+const boydSpeech=window.speechSynthesis;
+function speakBoyd(text,manual=false){
+ if(!boydVoiceEnabled&&!manual)return;
+ const status=document.getElementById('boydVoiceStatus');
+ if(!boydSpeech||!window.SpeechSynthesisUtterance){status.textContent='Deze browser ondersteunt geen spraak.';return;}
+ try{
+  boydSpeech.cancel();
+  const clean=text.replace(/[*_#`]/g,'').replace(/\p{Extended_Pictographic}/gu,'').trim();
+  if(!clean)return;
+  const u=new SpeechSynthesisUtterance(clean);
+  const voices=boydSpeech.getVoices().filter(v=>/^nl(?:-|_|$)/i.test(v.lang));
+  const voice=voices.find(v=>/maarten|frank|bart|arno|ruben|male|man\b/i.test(v.name))||voices.find(v=>v.lang==='nl-NL')||voices[0];
+  if(voice)u.voice=voice;
+  u.lang=voice?.lang||'nl-NL';u.rate=0.98;u.pitch=0.9;
+  u.onstart=()=>{status.textContent='Boyd praat…';};
+  u.onend=()=>{status.textContent='';};
+  u.onerror=(e)=>{if(!['canceled','interrupted'].includes(e.error))status.textContent='Spraak niet beschikbaar. Probeer Luister opnieuw.';};
+  boydSpeech.speak(u);
+ }catch(e){status.textContent='Spraak niet beschikbaar. Probeer Luister opnieuw.';}
+}
+function toggleBoydVoice(){
+ boydVoiceEnabled=!boydVoiceEnabled;
+ const b=document.getElementById('boydVoiceToggle');
+ b.textContent=boydVoiceEnabled?'🔊 Stem aan':'🔇 Stem uit';b.setAttribute('aria-pressed',String(boydVoiceEnabled));
+ if(!boydVoiceEnabled){boydSpeech?.cancel();document.getElementById('boydVoiceStatus').textContent='';}
+ else speakBoyd('Mijn stem staat aan!');
+}
+if(boydSpeech)boydSpeech.getVoices();
+
 let boydChatHistory=[];
 let boydSending=false;
 async function sendMessage(){
@@ -490,6 +521,8 @@ async function sendMessage(){
   boydChatHistory=boydChatHistory.slice(-12);
   loading.remove();
   chat.insertAdjacentHTML('beforeend',`<div class="bubble">${escapeHtml(reply).replace(/\n/g,'<br>')}</div>`);
+  lastBoydReply=reply;
+  if(document.getElementById('coach').classList.contains('active'))speakBoyd(reply);
  }catch(error){
   loading.remove();
   chat.insertAdjacentHTML('beforeend',`<div class="bubble">Oeps, ik kan Gemini nu niet bereiken. ${escapeHtml(error.message||'Probeer het straks opnieuw.')} 💜</div>`);
