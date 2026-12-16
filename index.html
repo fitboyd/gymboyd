@@ -244,7 +244,7 @@ body { overflow-x:hidden; }
 </div>
 </section>
 <section id="coach" class="section"><button class="back-home" type="button" onclick="showTab('home')" aria-label="Terug naar overzicht" title="Terug naar overzicht"><span aria-hidden="true">←</span> Terug naar overzicht</button>
-<div class="panel"><div class="eyebrow">Jouw digitale coach</div><h2>Praat met Boyd 💜</h2><p class="sub">Stel een vraag of vertel hoe je training gaat.</p><div class="coach-boyd-stage"><model-viewer class="coach-boyd-3d" animation-crossfade-duration="300" src="./models/gymboyd.glb" alt="Boyd, jouw 3D digitale fitnesscoach" camera-controls disable-zoom interaction-prompt="none" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="0deg 75deg 2.8m" field-of-view="30deg"></model-viewer></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="btn secondary" id="boydVoiceToggle" aria-pressed="true" onclick="toggleBoydVoice()">🔊 Stem aan</button><button type="button" class="btn secondary" onclick="speakBoyd(lastBoydReply,true)">▶ Luister opnieuw</button></div><p class="notice" id="boydVoiceStatus" aria-live="polite"></p><div class="chatbox" id="chat"><div class="bubble">Hey! Ik ben Boyd. Waar kan ik je vandaag mee helpen? Je mag alles vragen over beginnen met fitness. 💪</div></div><div class="chatrow"><input id="chatInput" placeholder="Typ je bericht..." onkeydown="if(event.key==='Enter')sendMessage()"><button type="button" class="mic-btn" id="boydMic" aria-label="Microfoon starten" aria-pressed="false" title="Praat met Boyd" onclick="toggleBoydMic()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg></button><button class="btn" onclick="sendMessage()">Verstuur</button></div><p class="notice" id="boydMicStatus" role="status">Tik op de microfoon om Nederlands te spreken. Je browser kan audio naar zijn spraakherkenningsdienst sturen.</p><p class="notice" id="chatStatus">Boyd wordt aangedreven door Gemini AI. Stel gerust je vraag! 💜</p></div>
+<div class="panel"><div class="eyebrow">Jouw digitale coach</div><h2>Praat met Boyd 💜</h2><p class="sub">Stel een vraag of vertel hoe je training gaat.</p><div class="coach-boyd-stage"><model-viewer class="coach-boyd-3d" animation-crossfade-duration="300" animation-name="rusthouding_1" src="./models/gymboyd.glb?v=mouth-final-1" alt="Boyd, jouw 3D digitale fitnesscoach" camera-controls disable-zoom interaction-prompt="none" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="0deg 75deg 2.8m" field-of-view="30deg"></model-viewer></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="btn secondary" id="boydVoiceToggle" aria-pressed="true" onclick="toggleBoydVoice()">🔊 Stem aan</button><button type="button" class="btn secondary" onclick="speakBoyd(lastBoydReply,true)">▶ Luister opnieuw</button></div><p class="notice" id="boydVoiceStatus" aria-live="polite"></p><div class="chatbox" id="chat"><div class="bubble">Hey! Ik ben Boyd. Waar kan ik je vandaag mee helpen? Je mag alles vragen over beginnen met fitness. 💪</div></div><div class="chatrow"><input id="chatInput" placeholder="Typ je bericht..." onkeydown="if(event.key==='Enter')sendMessage()"><button type="button" class="mic-btn" id="boydMic" aria-label="Microfoon starten" aria-pressed="false" title="Praat met Boyd" onclick="toggleBoydMic()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg></button><button class="btn" onclick="sendMessage()">Verstuur</button></div><p class="notice" id="boydMicStatus" role="status">Tik op de microfoon om Nederlands te spreken. Je browser kan audio naar zijn spraakherkenningsdienst sturen.</p><p class="notice" id="chatStatus">Boyd wordt aangedreven door Gemini AI. Stel gerust je vraag! 💜</p></div>
 </section>
 <section id="progress" class="section"><button class="back-home" type="button" onclick="showTab('home')" aria-label="Terug naar overzicht" title="Terug naar overzicht"><span aria-hidden="true">←</span> Terug naar overzicht</button>
 <div class="panel"><div class="eyebrow">Jouw ontwikkeling</div><h2>Elke stap telt</h2><p class="sub">Je voortgang op basis van wat je in dit prototype afvinkt.</p><div class="stats"><div class="stat"><small>Voltooide trainingen</small><strong id="pDone">0</strong></div>
@@ -432,7 +432,7 @@ function enterGymBoyd(){
 
 const exercises=[["🏋️","Leg press","2 sets · 10 herhalingen","Benen"],["💪","Chest press","2 sets · 10 herhalingen","Borst en armen"],["🧍","Lat pulldown","2 sets · 10 herhalingen","Rug"],["🦵","Seated leg curl","2 sets · 10 herhalingen","Achterkant bovenbenen"],["🚶","Rustig uitlopen","5 minuten","Cooling-down"]];
 let checked=new Set(),done=0,exerciseTotal=Number(localStorage.getItem('gymboydExerciseTotal')||0);
-function showTab(id){if(id!=='coach')cancelBoydMic();if(id!=='coach'){stopBoydSpeech();setBoydMotion('idle');}document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+function showTab(id){const wasCoach=boydCoachOpen();if(id!=='coach'){cancelBoydMic();stopBoydSpeech();}document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='coach'&&!wasCoach)enterBoydCoach();else if(id!=='coach')leaveBoydCoach();}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function renderExercises(){const list=document.getElementById('exerciseList');if(list)list.innerHTML=exercises.map((e,i)=>`<div class="workout"><div class="exercise-icon">${e[0]}</div><div class="exercise"><b>${e[1]}</b><small>${e[2]} · ${e[3]}</small></div><input class="check" type="checkbox" aria-label="${e[1]} afgerond" ${checked.has(i)?'checked':''} onchange="toggleExercise(${i},this.checked)"></div>`).join('');updateStats()}
 function toggleExercise(i,on){on?checked.add(i):checked.delete(i);updateStats()}
@@ -456,28 +456,104 @@ function saveProfile(){
 }
 
 const boydModel=document.querySelector('.coach-boyd-3d');
-let boydMotion='idle';
-let boydSpeechToken=0;
-function setBoydMotion(state){
- boydMotion=state;
- if(!boydModel?.loaded)return;
- const names={idle:'Catching_Breath',listen:'Agree_Gesture',talk:'Talk_with_Hands_Open',think:'Catching_Breath',cheer:'Cheer_with_Both_Hands'};
- const name=names[state];
- if(!boydModel.availableAnimations.includes(name))return;
- if(boydModel.animationName!==name){boydModel.animationName=name;boydModel.currentTime=0;}
- boydModel.timeScale=state==='idle'||state==='think'?0.65:1;
- boydModel.play({repetitions:state==='listen'||state==='cheer'?1:Infinity});
+const BOYD_CLIPS={
+ idle:['rusthouding_1','rusthouding_2','rusthouding_3','rusthouding_4'],
+ talk:['uitleg_geven_1','uitleg_geven_2','uitleg_geven_3'],
+ listen:['aandachtig_luisteren'],think:['denkend_einde'],
+ greet:['begroeten'],cheer:['Agree_Gesture'],biceps:['bicep_curl'],abs:['situps']
+};
+let boydMotion='idle',boydClip='',boydSpeechToken=0,boydSpeaking=false;
+let boydIdleLast='',boydTalkIndex=-1,boydLastUserMessage='',boydLastIntent='talk';
+let boydMotionTimer=null,boydMotionVersion=0;
+function boydCoachOpen(){return document.getElementById('coach').classList.contains('active');}
+function chooseBoydClip(state){
+ const available=BOYD_CLIPS[state].filter(n=>boydModel.availableAnimations.includes(n));
+ if(!available.length)return null;
+ if(state==='idle'){
+  const choices=available.filter(n=>n!==boydIdleLast);
+  const pool=choices.length?choices:available;
+  boydIdleLast=pool[Math.floor(Math.random()*pool.length)];return boydIdleLast;
+ }
+ if(state==='talk'){boydTalkIndex=(boydTalkIndex+1)%available.length;return available[boydTalkIndex];}
+ return available[0];
 }
-function restBoyd(){setBoydMotion(boydRecognition?'listen':boydSending?'think':'idle');}
-function stopBoydSpeech(){boydSpeechToken++;boydSpeech?.cancel();document.getElementById('boydVoiceStatus').textContent='';}
-boydModel.addEventListener('load',()=>setBoydMotion(boydMotion));
-boydModel.addEventListener('finished',()=>{if(boydMotion==='listen'||boydMotion==='cheer')setBoydMotion('idle');});
+function setBoydMotion(state,advance=false){
+ if(!BOYD_CLIPS[state])state='idle';
+ const same=boydMotion===state;
+ if(same&&!advance&&boydClip&&boydModel.loaded&&!boydModel.paused)return;
+ clearTimeout(boydMotionTimer);boydMotionTimer=null;
+ const version=++boydMotionVersion;
+ boydMotion=state;
+ if(!boydModel?.loaded||!boydCoachOpen())return;
+ const name=chooseBoydClip(state);
+ if(!name)return; // Never fall back to an arbitrary animation.
+ const wasTalking=BOYD_CLIPS.talk.includes(boydClip);
+ boydModel.setAttribute('animation-crossfade-duration',wasTalking&&state!=='talk'?'0':'300');
+ boydClip=name;
+ boydModel.animationName=name;
+ boydModel.currentTime=0;
+ boydModel.timeScale=state==='cheer'?1.25:1;
+ // Waiting and thinking repeat, idle/talk change on completion.
+ const looping=state==='listen'||state==='think';
+ boydModel.play({repetitions:looping?Infinity:1});
+ // Agree is a long clip; show its opening gesture before normal speech resumes.
+ if(state==='cheer'){
+  boydMotionTimer=setTimeout(()=>{if(version===boydMotionVersion){if(boydSpeaking)setBoydMotion('talk',true);else restBoyd();}},3800);
+ }
+}
+function restBoyd(){
+ setBoydMotion(boydRecognition?'listen':boydSending?'think':boydSpeaking?'talk':'idle',true);
+}
+function stopBoydSpeech(){
+ boydSpeechToken++;boydSpeaking=false;
+ clearTimeout(boydMotionTimer);boydMotionTimer=null;
+ boydSpeech?.cancel();document.getElementById('boydVoiceStatus').textContent='';
+}
+function enterBoydCoach(){
+ if(!boydModel.loaded){boydMotion='greet';boydClip='';return;}
+ setBoydMotion('greet',true);
+}
+function leaveBoydCoach(){
+ clearTimeout(boydMotionTimer);boydMotionTimer=null;boydMotionVersion++;
+ boydMotion='idle';boydClip='';
+ if(boydModel.loaded){boydModel.setAttribute('animation-crossfade-duration','0');boydModel.animationName='rusthouding_1';boydModel.currentTime=0;boydModel.pause();}
+}
+boydModel.addEventListener('load',()=>{
+ if(boydCoachOpen())setBoydMotion(boydMotion,true);
+ else leaveBoydCoach();
+});
+boydModel.addEventListener('finished',()=>{
+ if(!boydCoachOpen())return;
+ const state=boydMotion;
+ if(state==='idle')setBoydMotion('idle',true);
+ else if(state==='talk')setBoydMotion(boydSpeaking?'talk':'idle',true);
+ else if(['greet','cheer','biceps','abs'].includes(state))restBoyd();
+});
+// Dutch intent rules: classify the USER's actual message, not random mentions by the AI.
+function boydIntent(message,reply=''){
+ const m=String(message||'').toLowerCase().replace(/[’']/g,'');
+ const r=String(reply||'').toLowerCase();
+ const negative=/\b(niet|geen|nog niet|nooit|overgeslagen|mislukt|niet gelukt)\b/.test(m);
+ const hypothetical=/^(wat als|als ik|stel dat|hoe|wanneer|waarom|kan ik|moet ik|zal ik|ga ik)\b/.test(m)||m.includes('?');
+ const achievement=/\b(ik heb|ik ben|heb net|heb vandaag|vandaag heb ik|zojuist|net klaar|klaar met|training (is |heb ik )?(afgerond|voltooid|gedaan|klaar|afgemaakt)|training zit erop)\b/.test(m)&&/\b(getraind|gesport|afgerond|voltooid|afgemaakt|gedaan|klaar|behaald|training zit erop)\b/.test(m);
+ if(achievement&&!negative&&!hypothetical)return 'cheer';
+ const biceps=/\b(biceps?|bicep\s?curls?|hammercurls?|hammer\s?curls?)\b/i;
+ const abs=/\b(buikspier\w*|buiktraining\w*|buik\s+train\w*|sit[ -]?ups|crunch(?:es)?|abs|six[ -]?pack|buik\s*oefeningen)\b/i;
+ if(biceps.test(m))return 'biceps';
+ if(/\b(sit[ -]?ups|crunch(?:es)?|buiktraining\w*|buik\s*oefeningen)\b/.test(m)||(abs.test(m)&&/\b(train\w*|oefen\w*|schema|workout\w*|sterk\w*|sets?|herhalingen|opbouwen)\b/.test(m))||/\b(train\w*|oefeningen|schema)\b.*\bbuik\b|\bbuik\b.*\b(train\w*|oefeningen|schema)\b/.test(m))return 'abs';
+ // Simple follow-up questions inherit a previously established exercise topic only.
+ if(/^(en\b|hoe (doe|train|vaak|veel)|welke oefeningen|kan je (dat|die)|wat bedoel|leg (dat|die))/.test(m)){
+  if(boydLastIntent==='biceps'&&biceps.test(r))return 'biceps';
+  if(boydLastIntent==='abs'&&abs.test(r))return 'abs';
+ }
+ return 'talk';
+}
 
 let boydVoiceEnabled=true;
 let lastBoydReply='Hey! Ik ben Boyd. Waar kan ik je vandaag mee helpen?';
 const boydSpeech=window.speechSynthesis;
-function speakBoyd(text,manual=false){
- if(!boydVoiceEnabled&&!manual)return;
+function speakBoyd(text,manual=false,intent=(manual?boydLastIntent:"talk")){
+ if(!boydVoiceEnabled&&!manual){if(intent!=='talk')setBoydMotion(intent,true);else setBoydMotion('idle',true);return;}
  if(boydRecognition)cancelBoydMic();
  const status=document.getElementById('boydVoiceStatus');
  if(!boydSpeech||!window.SpeechSynthesisUtterance){status.textContent='Deze browser ondersteunt geen spraak.';return;}
@@ -491,11 +567,13 @@ function speakBoyd(text,manual=false){
   const voice=voices.find(v=>/maarten|frank|bart|arno|ruben|male|man\b/i.test(v.name))||voices.find(v=>v.lang==='nl-NL')||voices[0];
   if(voice)u.voice=voice;
   u.lang=voice?.lang||'nl-NL';u.rate=0.98;u.pitch=0.9;
-  u.onstart=()=>{if(token!==boydSpeechToken)return;status.textContent='Boyd praat…';setBoydMotion(/goed gedaan|trots op je|gefeliciteerd/i.test(text)?'cheer':'talk');};
-  u.onend=()=>{if(token!==boydSpeechToken)return;status.textContent='';restBoyd();};
-  u.onerror=(e)=>{if(token!==boydSpeechToken)return;restBoyd();if(!['canceled','interrupted'].includes(e.error))status.textContent='Spraak niet beschikbaar. Probeer Luister opnieuw.';};
+  u.onstart=()=>{if(token!==boydSpeechToken)return;if(!boydCoachOpen()){stopBoydSpeech();return;}boydSpeaking=true;status.textContent='Boyd praat…';setBoydMotion(intent,true);};
+  u.onend=()=>{if(token!==boydSpeechToken)return;boydSpeaking=false;status.textContent='';if(!['cheer','biceps','abs'].includes(boydMotion))restBoyd();else if(boydModel.paused)restBoyd();};
+  u.onpause=()=>{if(token!==boydSpeechToken)return;boydSpeaking=false;restBoyd();};
+  u.onresume=()=>{if(token!==boydSpeechToken)return;boydSpeaking=true;setBoydMotion('talk',true);};
+  u.onerror=(e)=>{if(token!==boydSpeechToken)return;boydSpeaking=false;restBoyd();if(!['canceled','interrupted'].includes(e.error))status.textContent='Spraak niet beschikbaar. Probeer Luister opnieuw.';};
   boydSpeech.speak(u);
- }catch(e){status.textContent='Spraak niet beschikbaar. Probeer Luister opnieuw.';}
+ }catch(e){boydSpeaking=false;restBoyd();status.textContent='Spraak niet beschikbaar. Probeer Luister opnieuw.';}
 }
 function toggleBoydVoice(){
  boydVoiceEnabled=!boydVoiceEnabled;
@@ -572,7 +650,8 @@ async function sendMessage(){
   loading.remove();
   chat.insertAdjacentHTML('beforeend',`<div class="bubble">${escapeHtml(reply).replace(/\n/g,'<br>')}</div>`);
   lastBoydReply=reply;
-  if(document.getElementById('coach').classList.contains('active'))speakBoyd(reply);
+  const intent=boydIntent(message,reply);boydLastUserMessage=message;boydLastIntent=intent;
+  if(boydCoachOpen())speakBoyd(reply,false,intent);
  }catch(error){
   loading.remove();
   chat.insertAdjacentHTML('beforeend',`<div class="bubble">Oeps, ik kan Gemini nu niet bereiken. ${escapeHtml(error.message||'Probeer het straks opnieuw.')} 💜</div>`);
@@ -591,20 +670,5 @@ renderExercises();
 
 loadProfile();
 
-// Forceer Boyd in een stilstaande pose, ook als het GLB-bestand animaties bevat.
-// model-viewer speelt animaties niet vanzelf af; pause() wordt hier extra afgedwongen.
-const boydViewer = document.querySelector('.coach-boyd-3d');
-if (boydViewer) {
-  const stopBoydAnimation = () => {
-    try { boydViewer.pause(); } catch (e) {}
-    boydViewer.removeAttribute('autoplay');
-  };
-  boydViewer.addEventListener('load', stopBoydAnimation);
-  boydViewer.addEventListener('model-visibility', stopBoydAnimation);
-  if (boydViewer.loaded) stopBoydAnimation();
-  // Nogmaals na het laden van het model om eventuele automatische start te overschrijven.
-  setTimeout(stopBoydAnimation, 500);
-  setTimeout(stopBoydAnimation, 1500);
-}
 </script>
 </body></html>
