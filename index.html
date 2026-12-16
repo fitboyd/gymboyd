@@ -458,5 +458,21 @@ function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 renderExercises();
 
 loadProfile();
+
+// Forceer Boyd in een stilstaande pose, ook als het GLB-bestand animaties bevat.
+// model-viewer speelt animaties niet vanzelf af; pause() wordt hier extra afgedwongen.
+const boydViewer = document.querySelector('.coach-boyd-3d');
+if (boydViewer) {
+  const stopBoydAnimation = () => {
+    try { boydViewer.pause(); } catch (e) {}
+    boydViewer.removeAttribute('autoplay');
+  };
+  boydViewer.addEventListener('load', stopBoydAnimation);
+  boydViewer.addEventListener('model-visibility', stopBoydAnimation);
+  if (boydViewer.loaded) stopBoydAnimation();
+  // Nogmaals na het laden van het model om eventuele automatische start te overschrijven.
+  setTimeout(stopBoydAnimation, 500);
+  setTimeout(stopBoydAnimation, 1500);
+}
 </script>
 </body></html>
