@@ -243,7 +243,7 @@ body { overflow-x:hidden; }
 </div>
 </section>
 <section id="coach" class="section"><button class="back-home" type="button" onclick="showTab('home')" aria-label="Terug naar overzicht" title="Terug naar overzicht"><span aria-hidden="true">←</span> Terug naar overzicht</button>
-<div class="panel"><div class="eyebrow">Jouw digitale coach</div><h2>Praat met Boyd 💜</h2><p class="sub">Stel een vraag of vertel hoe je training gaat.</p><div class="coach-boyd-stage"><model-viewer class="coach-boyd-3d" src="./models/gymboyd.glb" alt="Boyd, jouw 3D digitale fitnesscoach" camera-controls disable-zoom interaction-prompt="none" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="0deg 75deg 2.8m" field-of-view="30deg"></model-viewer></div><div class="chatbox" id="chat"><div class="bubble">Hey! Ik ben Boyd. Waar kan ik je vandaag mee helpen? Je mag alles vragen over beginnen met fitness. 💪</div></div><div class="chatrow"><input id="chatInput" placeholder="Typ je bericht..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="btn" onclick="sendMessage()">Verstuur</button></div><p class="notice">Dit prototype gebruikt voorbeeldreacties. De echte AI-chat en pratende stem moeten later nog worden gekoppeld.</p></div>
+<div class="panel"><div class="eyebrow">Jouw digitale coach</div><h2>Praat met Boyd 💜</h2><p class="sub">Stel een vraag of vertel hoe je training gaat.</p><div class="coach-boyd-stage"><model-viewer class="coach-boyd-3d" src="./models/gymboyd.glb" alt="Boyd, jouw 3D digitale fitnesscoach" camera-controls disable-zoom interaction-prompt="none" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="0deg 75deg 2.8m" field-of-view="30deg"></model-viewer></div><div class="chatbox" id="chat"><div class="bubble">Hey! Ik ben Boyd. Waar kan ik je vandaag mee helpen? Je mag alles vragen over beginnen met fitness. 💪</div></div><div class="chatrow"><input id="chatInput" placeholder="Typ je bericht..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="btn" onclick="sendMessage()">Verstuur</button></div><p class="notice" id="chatStatus">Boyd wordt aangedreven door Gemini AI. Stel gerust je vraag! 💜</p></div>
 </section>
 <section id="progress" class="section"><button class="back-home" type="button" onclick="showTab('home')" aria-label="Terug naar overzicht" title="Terug naar overzicht"><span aria-hidden="true">←</span> Terug naar overzicht</button>
 <div class="panel"><div class="eyebrow">Jouw ontwikkeling</div><h2>Elke stap telt</h2><p class="sub">Je voortgang op basis van wat je in dit prototype afvinkt.</p><div class="stats"><div class="stat"><small>Voltooide trainingen</small><strong id="pDone">0</strong></div>
@@ -453,7 +453,55 @@ function saveProfile(){
  if(welcome)welcome.textContent=callName||actualName||'Sportmaatje';
  document.getElementById('profileMsg').textContent='Je profiel is opgeslagen! Boyd kan deze gegevens gebruiken om je persoonlijker aan te spreken. 💜';
 }
-function sendMessage(){let input=document.getElementById('chatInput'),v=input.value.trim();if(!v)return;let chat=document.getElementById('chat');chat.insertAdjacentHTML('beforeend',`<div class="bubble me">${escapeHtml(v)}</div>`);input.value='';let t=v.toLowerCase(),reply='Goede vraag! Begin rustig, kies een gewicht waarmee je de oefening gecontroleerd kunt uitvoeren en vraag hulp aan een trainer als je twijfelt. 💜';if(t.includes('motiv')||t.includes('geen zin'))reply='Dat is helemaal oké. Maak je doel vandaag klein: even naar de sportschool gaan is al een mooie stap. Je hoeft niet perfect te zijn!';else if(t.includes('begin'))reply='Welkom bij fitness! Begin met lichte gewichten, leer eerst de bewegingen en neem voldoende rust tussen sets. Ik help je stap voor stap.';else if(t.includes('pijn'))reply='Stop met de oefening als je pijn ervaart. Vraag advies aan een gekwalificeerde trainer of zorgprofessional voordat je verdergaat.';else if(t.includes('schema')||t.includes('train'))reply='Je vindt een beginnersschema onder Training. Start rustig en kies gewichten die goed bij jouw niveau passen.';setTimeout(()=>{chat.insertAdjacentHTML('beforeend',`<div class="bubble">${reply}</div>`);chat.scrollTop=chat.scrollHeight},350);chat.scrollTop=chat.scrollHeight}
+let boydChatHistory=[];
+let boydSending=false;
+async function sendMessage(){
+ const input=document.getElementById('chatInput');
+ const chat=document.getElementById('chat');
+ const button=document.querySelector('#coach .chatrow .btn');
+ const message=input.value.trim();
+ if(!message||boydSending)return;
+ if(message.length>1500){
+  chat.insertAdjacentHTML('beforeend','<div class="bubble">Je bericht is wat lang. Houd het alsjeblieft onder 1500 tekens. 💜</div>');
+  return;
+ }
+ chat.insertAdjacentHTML('beforeend',`<div class="bubble me">${escapeHtml(message)}</div>`);
+ input.value='';
+ chat.scrollTop=chat.scrollHeight;
+ boydSending=true;
+ input.disabled=true;
+ if(button){button.disabled=true;button.textContent='Even denken…';}
+ const loading=document.createElement('div');
+ loading.className='bubble';
+ loading.textContent='Boyd denkt even na…';
+ loading.id='boydThinking';
+ chat.appendChild(loading);
+ chat.scrollTop=chat.scrollHeight;
+ try{
+  const response=await fetch('/api/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message,history:boydChatHistory.slice(-12)})
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'Boyd kan op dit moment geen antwoord geven.');
+  const reply=String(data.reply||'Ik heb even geen antwoord kunnen maken. Probeer het nog eens.');
+  boydChatHistory.push({role:'user',text:message},{role:'boyd',text:reply});
+  boydChatHistory=boydChatHistory.slice(-12);
+  loading.remove();
+  chat.insertAdjacentHTML('beforeend',`<div class="bubble">${escapeHtml(reply).replace(/
+/g,'<br>')}</div>`);
+ }catch(error){
+  loading.remove();
+  chat.insertAdjacentHTML('beforeend',`<div class="bubble">Oeps, ik kan Gemini nu niet bereiken. ${escapeHtml(error.message||'Probeer het straks opnieuw.')} 💜</div>`);
+ }finally{
+  boydSending=false;
+  input.disabled=false;
+  if(button){button.disabled=false;button.textContent='Verstuur';}
+  input.focus();
+  chat.scrollTop=chat.scrollHeight;
+ }
+}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 renderExercises();
 
