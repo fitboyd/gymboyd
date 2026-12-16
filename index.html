@@ -1,4 +1,4 @@
-v<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
@@ -144,6 +144,7 @@ body { overflow-x:hidden; }
   .quick-menu { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 
+.mic-btn{flex-shrink:0;padding:10px 13px;border:1px solid #dcd0f2;border-radius:12px;background:#f0eafb;color:#6847b4;cursor:pointer;display:grid;place-items:center}.mic-btn[aria-pressed="true"]{background:#d94b55;color:white;border-color:#d94b55}.mic-btn:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
@@ -243,7 +244,7 @@ body { overflow-x:hidden; }
 </div>
 </section>
 <section id="coach" class="section"><button class="back-home" type="button" onclick="showTab('home')" aria-label="Terug naar overzicht" title="Terug naar overzicht"><span aria-hidden="true">←</span> Terug naar overzicht</button>
-<div class="panel"><div class="eyebrow">Jouw digitale coach</div><h2>Praat met Boyd 💜</h2><p class="sub">Stel een vraag of vertel hoe je training gaat.</p><div class="coach-boyd-stage"><model-viewer class="coach-boyd-3d" src="./models/gymboyd.glb" alt="Boyd, jouw 3D digitale fitnesscoach" camera-controls disable-zoom interaction-prompt="none" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="0deg 75deg 2.8m" field-of-view="30deg"></model-viewer></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="btn secondary" id="boydVoiceToggle" aria-pressed="true" onclick="toggleBoydVoice()">🔊 Stem aan</button><button type="button" class="btn secondary" onclick="speakBoyd(lastBoydReply,true)">▶ Luister opnieuw</button></div><p class="notice" id="boydVoiceStatus" aria-live="polite"></p><div class="chatbox" id="chat"><div class="bubble">Hey! Ik ben Boyd. Waar kan ik je vandaag mee helpen? Je mag alles vragen over beginnen met fitness. 💪</div></div><div class="chatrow"><input id="chatInput" placeholder="Typ je bericht..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="btn" onclick="sendMessage()">Verstuur</button></div><p class="notice" id="chatStatus">Boyd wordt aangedreven door Gemini AI. Stel gerust je vraag! 💜</p></div>
+<div class="panel"><div class="eyebrow">Jouw digitale coach</div><h2>Praat met Boyd 💜</h2><p class="sub">Stel een vraag of vertel hoe je training gaat.</p><div class="coach-boyd-stage"><model-viewer class="coach-boyd-3d" src="./models/gymboyd.glb" alt="Boyd, jouw 3D digitale fitnesscoach" camera-controls disable-zoom interaction-prompt="none" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="0deg 75deg 2.8m" field-of-view="30deg"></model-viewer></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="btn secondary" id="boydVoiceToggle" aria-pressed="true" onclick="toggleBoydVoice()">🔊 Stem aan</button><button type="button" class="btn secondary" onclick="speakBoyd(lastBoydReply,true)">▶ Luister opnieuw</button></div><p class="notice" id="boydVoiceStatus" aria-live="polite"></p><div class="chatbox" id="chat"><div class="bubble">Hey! Ik ben Boyd. Waar kan ik je vandaag mee helpen? Je mag alles vragen over beginnen met fitness. 💪</div></div><div class="chatrow"><input id="chatInput" placeholder="Typ je bericht..." onkeydown="if(event.key==='Enter')sendMessage()"><button type="button" class="mic-btn" id="boydMic" aria-label="Microfoon starten" aria-pressed="false" title="Praat met Boyd" onclick="toggleBoydMic()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg></button><button class="btn" onclick="sendMessage()">Verstuur</button></div><p class="notice" id="boydMicStatus" role="status">Tik op de microfoon om Nederlands te spreken. Je browser kan audio naar zijn spraakherkenningsdienst sturen.</p><p class="notice" id="chatStatus">Boyd wordt aangedreven door Gemini AI. Stel gerust je vraag! 💜</p></div>
 </section>
 <section id="progress" class="section"><button class="back-home" type="button" onclick="showTab('home')" aria-label="Terug naar overzicht" title="Terug naar overzicht"><span aria-hidden="true">←</span> Terug naar overzicht</button>
 <div class="panel"><div class="eyebrow">Jouw ontwikkeling</div><h2>Elke stap telt</h2><p class="sub">Je voortgang op basis van wat je in dit prototype afvinkt.</p><div class="stats"><div class="stat"><small>Voltooide trainingen</small><strong id="pDone">0</strong></div>
@@ -431,7 +432,7 @@ function enterGymBoyd(){
 
 const exercises=[["🏋️","Leg press","2 sets · 10 herhalingen","Benen"],["💪","Chest press","2 sets · 10 herhalingen","Borst en armen"],["🧍","Lat pulldown","2 sets · 10 herhalingen","Rug"],["🦵","Seated leg curl","2 sets · 10 herhalingen","Achterkant bovenbenen"],["🚶","Rustig uitlopen","5 minuten","Cooling-down"]];
 let checked=new Set(),done=0,exerciseTotal=Number(localStorage.getItem('gymboydExerciseTotal')||0);
-function showTab(id){if(id!=='coach'&&window.speechSynthesis)window.speechSynthesis.cancel();document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+function showTab(id){if(id!=='coach')cancelBoydMic();if(id!=='coach'&&window.speechSynthesis)window.speechSynthesis.cancel();document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function renderExercises(){const list=document.getElementById('exerciseList');if(list)list.innerHTML=exercises.map((e,i)=>`<div class="workout"><div class="exercise-icon">${e[0]}</div><div class="exercise"><b>${e[1]}</b><small>${e[2]} · ${e[3]}</small></div><input class="check" type="checkbox" aria-label="${e[1]} afgerond" ${checked.has(i)?'checked':''} onchange="toggleExercise(${i},this.checked)"></div>`).join('');updateStats()}
 function toggleExercise(i,on){on?checked.add(i):checked.delete(i);updateStats()}
@@ -458,6 +459,7 @@ let lastBoydReply='Hey! Ik ben Boyd. Waar kan ik je vandaag mee helpen?';
 const boydSpeech=window.speechSynthesis;
 function speakBoyd(text,manual=false){
  if(!boydVoiceEnabled&&!manual)return;
+ if(boydRecognition)cancelBoydMic();
  const status=document.getElementById('boydVoiceStatus');
  if(!boydSpeech||!window.SpeechSynthesisUtterance){status.textContent='Deze browser ondersteunt geen spraak.';return;}
  try{
@@ -486,12 +488,38 @@ if(boydSpeech)boydSpeech.getVoices();
 
 let boydChatHistory=[];
 let boydSending=false;
+let boydRecognition=null;
+let boydMicCancelled=false;
+const micButton=document.getElementById('boydMic');
+const micStatus=document.getElementById('boydMicStatus');
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+function resetBoydMic(){micButton.setAttribute('aria-pressed','false');micButton.setAttribute('aria-label','Microfoon starten');}
+function cancelBoydMic(){if(boydRecognition){boydMicCancelled=true;try{boydRecognition.abort();}catch(e){} }resetBoydMic();}
+function toggleBoydMic(){
+ if(boydSending)return;
+ if(boydRecognition){cancelBoydMic();micStatus.textContent='Microfoon gestopt.';return;}
+ if(!Recognition){micStatus.textContent='Spraakherkenning is niet beschikbaar. Probeer Chrome of typ je bericht.';return;}
+ boydSpeech?.cancel();
+ const r=new Recognition();boydRecognition=r;boydMicCancelled=false;
+ r.lang='nl-NL';r.continuous=false;r.interimResults=false;r.maxAlternatives=1;
+ let transcript='';let failed=false;
+ micButton.setAttribute('aria-pressed','true');micButton.setAttribute('aria-label','Microfoon stoppen');
+ micStatus.textContent='Microfoon wordt gestart…';
+ r.onstart=()=>{micStatus.textContent='🔴 Boyd luistert… Stel je vraag.';};
+ r.onresult=e=>{transcript=Array.from(e.results).filter(x=>x.isFinal).map(x=>x[0].transcript).join(' ').trim();};
+ r.onerror=e=>{failed=true;if(boydMicCancelled)return;micStatus.textContent=({'not-allowed':'Geef Chrome toestemming voor je microfoon.','audio-capture':'Geen werkende microfoon gevonden.','no-speech':'Geen spraak gehoord. Probeer opnieuw.','network':'Spraakherkenning heeft een netwerkprobleem.'})[e.error]||'Spraakherkenning mislukt. Probeer opnieuw of typ je bericht.';};
+ r.onend=()=>{boydRecognition=null;resetBoydMic();if(boydMicCancelled||failed)return;if(!transcript){micStatus.textContent='Geen spraak gehoord. Probeer opnieuw.';return;}if(!document.getElementById('coach').classList.contains('active')||boydSending)return;document.getElementById('chatInput').value=transcript;micStatus.textContent='Vraag herkend en verstuurd.';sendMessage();};
+ try{r.start();}catch(e){boydRecognition=null;resetBoydMic();micStatus.textContent='Microfoon kon niet starten. Probeer opnieuw.';}
+}
+if(!Recognition){micButton.disabled=true;micStatus.textContent='Gebruik Chrome voor spraakherkenning, of typ je bericht.';}
+
 async function sendMessage(){
  const input=document.getElementById('chatInput');
  const chat=document.getElementById('chat');
  const button=document.querySelector('#coach .chatrow .btn');
  const message=input.value.trim();
  if(!message||boydSending)return;
+ cancelBoydMic();
  if(message.length>1500){
   chat.insertAdjacentHTML('beforeend','<div class="bubble">Je bericht is wat lang. Houd het alsjeblieft onder 1500 tekens. 💜</div>');
   return;
@@ -500,6 +528,7 @@ async function sendMessage(){
  input.value='';
  chat.scrollTop=chat.scrollHeight;
  boydSending=true;
+ micButton.disabled=true;
  input.disabled=true;
  if(button){button.disabled=true;button.textContent='Even denken…';}
  const loading=document.createElement('div');
@@ -528,6 +557,7 @@ async function sendMessage(){
   chat.insertAdjacentHTML('beforeend',`<div class="bubble">Oeps, ik kan Gemini nu niet bereiken. ${escapeHtml(error.message||'Probeer het straks opnieuw.')} 💜</div>`);
  }finally{
   boydSending=false;
+  micButton.disabled=!Recognition;
   input.disabled=false;
   if(button){button.disabled=false;button.textContent='Verstuur';}
   input.focus();
