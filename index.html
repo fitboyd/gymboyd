@@ -489,8 +489,7 @@ async function sendMessage(){
   boydChatHistory.push({role:'user',text:message},{role:'boyd',text:reply});
   boydChatHistory=boydChatHistory.slice(-12);
   loading.remove();
-  chat.insertAdjacentHTML('beforeend',`<div class="bubble">${escapeHtml(reply).replace(/
-/g,'<br>')}</div>`);
+  chat.insertAdjacentHTML('beforeend',`<div class="bubble">${escapeHtml(reply).replace(/\n/g,'<br>')}</div>`);
  }catch(error){
   loading.remove();
   chat.insertAdjacentHTML('beforeend',`<div class="bubble">Oeps, ik kan Gemini nu niet bereiken. ${escapeHtml(error.message||'Probeer het straks opnieuw.')} 💜</div>`);
